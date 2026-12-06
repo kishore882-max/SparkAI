@@ -7,3 +7,4 @@ spark_history.db
 spark_history.db-journal
 spark_server.log
 .spark_app_profile/
+*.zip
