@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Spark AI</title>
+  <link rel="icon" type="image/x-icon" href="{{ url_for('static', filename='spark_logo.ico') }}" />
+  <link rel="icon" type="image/png" href="{{ url_for('static', filename='spark_logo.png') }}" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body>
+  <div id="app-layout" class="app-layout">
+    <div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
+    <aside id="sidebar" class="sidebar" aria-label="Chat history">
+      <div class="sidebar-top">
+        <button id="sidebar-new-chat-btn" class="sidebar-new-chat-btn" type="button">
+          + New Chat
+        </button>
+      </div>
+      <div class="sidebar-section-label">Recent Chats</div>
+      <div id="chat-list" class="chat-list" role="list"></div>
+    </aside>
+
+    <div class="app-shell">
+      <header class="top-bar">
+        <div class="top-left">
+          <button
+            id="sidebar-toggle-btn"
+            class="sidebar-toggle-btn"
+            type="button"
+            title="Toggle chat history"
+            aria-label="Toggle chat history"
+            aria-expanded="true"
+          >
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <line x1="3" y1="6" x2="21" y2="6"></line>
+              <line x1="3" y1="12" x2="21" y2="12"></line>
+              <line x1="3" y1="18" x2="21" y2="18"></line>
+            </svg>
+          </button>
+          <div class="brand">
+            <img src="{{ url_for('static', filename='spark_logo.png') }}" alt="Spark AI" class="brand-logo" />
+            <div>
+              <h1>Spark AI</h1>
+              <p class="subtitle">தமிழ் &amp; English Assistant</p>
+            </div>
+          </div>
+        </div>
+        <button id="new-chat-btn" class="new-chat-btn" type="button" title="Start a new conversation">
+          + New Chat
+        </button>
+      </header>
+
+    <main id="chat-messages" class="chat-messages" aria-live="polite">
+      <section id="welcome-screen" class="welcome-screen">
+        <img src="{{ url_for('static', filename='spark_logo.png') }}" alt="Spark AI" class="welcome-logo" />
+        <h2>வணக்கம்! I'm Spark AI</h2>
+        <p>தமிழிலோ, English-லோ, அல்லது இரண்டையும் கலந்து கேளுங்கள்.</p>
+        <div class="starter-chips">
+          <button type="button" class="chip" data-prompt="தமிழில் ஒரு குட்டி கதை சொல்லு.">
+            தமிழில் ஒரு குட்டி கதை சொல்லு
+          </button>
+          <button type="button" class="chip" data-prompt="Explain how Python Flask works in simple words.">
+            Explain Flask in simple words
+          </button>
+          <button type="button" class="chip" data-prompt="ஒரு சின்ன Python function எழுதி explain பண்ணு.">
+            Python function with Tamil + English explanation
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <footer class="composer-wrap">
+      <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+      <div id="voice-status" class="voice-status" role="status" aria-live="polite" hidden></div>
+      <div id="attachment-preview" class="attachment-preview" hidden></div>
+      <form id="chat-form" class="composer" autocomplete="off">
+        <input id="photo-input" type="file" accept="image/*" hidden />
+        <input id="video-input" type="file" accept="video/*" hidden />
+        <input id="file-input" type="file" accept=".pdf,.txt,.py,.c,.js,.html,.css,.csv" hidden />
+        <input id="avatar-input" type="file" accept="image/*" hidden />
+
+        <textarea
+          id="user-input"
+          rows="2"
+          placeholder="Message Spark AI... (தமிழ் அல்லது English-ல type பண்ணுங்க)"
+          aria-label="Message Spark AI"
+        ></textarea>
+
+        <div class="composer-toolbar">
+          <div class="composer-tools-left">
+            <div id="attach-wrap" class="attach-wrap">
+              <button
+                id="attach-btn"
+                type="button"
+                class="attach-btn"
+                title="Add photo, video, file, or avatar"
+                aria-label="Add attachment"
+                aria-expanded="false"
+                aria-haspopup="menu"
+              >
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+                  <line x1="12" y1="5" x2="12" y2="19"></line>
+                  <line x1="5" y1="12" x2="19" y2="12"></line>
+                </svg>
+              </button>
+
+              <div id="attach-menu" class="attach-menu" role="menu" hidden>
+                <button type="button" class="attach-menu-item" data-action="photo" role="menuitem">
+                  <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+                    <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                    <path d="m21 15-5-5L5 21"></path>
+                  </svg>
+                  <span>Upload Photo</span>
+                </button>
+                <button type="button" class="attach-menu-item" data-action="video" role="menuitem">
+                  <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="m22 8-6 4 6 4V8Z"></path>
+                    <rect x="2" y="6" width="14" height="12" rx="2"></rect>
+                  </svg>
+                  <span>Upload Video</span>
+                </button>
+                <button type="button" class="attach-menu-item" data-action="file" role="menuitem">
+                  <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"></path>
+                    <path d="M14 2v6h6"></path>
+                    <line x1="8" y1="13" x2="16" y2="13"></line>
+                    <line x1="8" y1="17" x2="13" y2="17"></line>
+                  </svg>
+                  <span>Upload File / Document</span>
+                </button>
+                <button type="button" class="attach-menu-item" data-action="avatar" role="menuitem">
+                  <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="8" r="4"></circle>
+                    <path d="M20 21a8 8 0 1 0-16 0"></path>
+                  </svg>
+                  <span>Change Avatar Picture</span>
+                </button>
+              </div>
+            </div>
+
+            <button
+              id="web-search-btn"
+              type="button"
+              class="web-search-btn auto"
+              title="Live Web Search: Auto (uses search for current events). Click to toggle."
+              aria-label="Live Web Search mode: Auto"
+            >
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="2" y1="12" x2="22" y2="12"></line>
+                <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+              </svg>
+              <span>Web: Auto</span>
+            </button>
+
+            <select
+              id="voice-mode-select"
+              class="voice-lang-btn voice-mode-select"
+              title="Voice transcription language mode"
+              aria-label="Voice transcription language mode"
+            >
+              <option value="auto" selected>Auto</option>
+              <option value="tamil">தமிழ்</option>
+              <option value="english">English</option>
+              <option value="tanglish">Tanglish</option>
+            </select>
+          </div>
+
+          <div class="composer-tools-right">
+            <button
+              id="mic-btn"
+              type="button"
+              class="mic-btn"
+              title="Voice input"
+              aria-label="Start voice input"
+              aria-pressed="false"
+            >
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="9" y="2" width="6" height="11" rx="3"></rect>
+                <path d="M5 10a7 7 0 0 0 14 0"></path>
+                <line x1="12" y1="17" x2="12" y2="21"></line>
+                <line x1="8" y1="21" x2="16" y2="21"></line>
+              </svg>
+            </button>
+            <button id="send-btn" type="submit" class="send-btn" aria-label="Send message">
+              Send
+            </button>
+          </div>
+        </div>
+      </form>
+      <p class="hint">Enter to send · Shift + Enter for new line</p>
+    </footer>
+    </div>
+  </div>
+
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
